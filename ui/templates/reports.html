@@ -1,0 +1,28 @@
+{{define "content"}}
+{{$r := .D.R}}
+<div class="page-head"><h1>Utilisation report</h1><div class="actions"><button type="button" class="ghost" data-print>Print</button><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">
+{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}
+{{choose .D.F "machine" "Machine" .D.Machines}}{{if .D.Areas}}{{choose .D.F "area" "Area" .D.Areas}}{{end}}{{choose .D.F "hours" "Count" .D.Scopes "required"}}
+<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="stats">
+<div class="stat"><strong>{{template "util" $r.Total}}</strong><span>Utilisation</span></div>
+<div class="stat"><strong>{{if $r.Total.Known}}{{pct $r.Total.Coverage}}{{else}}–{{end}}</strong><span>Time with a known state</span></div>
+<div class="stat"><strong>{{$r.Total.Stops}}</strong><span>Stops</span></div>
+<div class="stat"><strong>{{if $r.Total.Stops}}{{dur $r.Total.BetweenStops}}{{else}}–{{end}}</strong><span>Mean running time between stops</span></div>
+<div class="stat"><strong>{{if $r.Total.Stops}}{{dur $r.Total.MeanStop}}{{else}}–{{end}}</strong><span>Mean stop</span></div>
+<div class="stat"><strong>{{$r.Total.Parts}}</strong><span>Parts</span></div>
+</div>
+<p class="hint">Utilisation = running ÷ (running + idle + stopped). Known state = (running + idle + stopped) ÷ (the same + no signal). Time between stops = running ÷ number of stops. Mean stop = stopped ÷ number of stops. Planned time off is taken out before the calculation, except while a machine runs anyway. Totals are made from the added times, not from averaged percentages.</p>
+{{if $r.Outside}}<p class="hint">Machines also ran {{dur $r.Outside}} outside the working hours. That time is not in the figures. Choose “All 24 hours” to include it.</p>{{end}}
+<h2>By machine</h2>
+<div class="table-wrap"><table><thead><tr><th>Machine</th>{{template "figurehead"}}</tr></thead><tbody>
+{{range $r.Machines}}<tr><td><a href="/machines/{{.MachineID}}">{{.Label}}</a></td>{{template "figurecells" .}}</tr>{{else}}<tr><td colspan="11" class="empty">Nothing was recorded in this period{{if eq (.D.F.Get "hours") "work"}} during working hours{{end}}.</td></tr>{{end}}
+{{if gt (len $r.Machines) 1}}<tr class="total"><td>Total</td>{{template "figurecells" $r.Total}}</tr>{{end}}</tbody></table></div>
+<div class="grid two">
+<section class="card"><h2>Utilisation by day</h2>{{bars .D.Days}}</section>
+<section class="card"><h2>Utilisation by hour of the day</h2>{{bars .D.Hours}}</section>
+<section class="card"><h2>Alarms with the most stopped time (number of stops)</h2>{{bars .D.Alarms}}</section>
+</div>
+{{end}}

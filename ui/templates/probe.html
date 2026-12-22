@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/machines/{{.D.Machine.ID}}">Back</a></div>
+<section class="card">
+{{if not .D.Polled}}<p>This machine is not read through MTConnect, so there is no connection to test. {{.D.Machine.SourceText}}.</p>
+{{else if .D.Problem}}<p><strong>No reading.</strong> {{.D.Problem}}</p><p class="hint">Open {{.D.Machine.AgentURL}}/current in a browser on this computer. If it does not answer there, check the address, the agent and the firewall.</p>
+{{else}}{{$r := .D.Reading}}<p>The agent answered. The board would show: <span class="lamp {{$r.State}}">{{$r.StateText}}</span></p>
+<dl class="facts"><dt>Device</dt><dd>{{$r.Device}}</dd><dt>Availability</dt><dd>{{$r.Availability}}</dd><dt>Execution</dt><dd>{{$r.Execution}}</dd><dt>Controller mode</dt><dd>{{$r.Mode}}</dd><dt>Program</dt><dd>{{$r.Program}}</dd><dt>Emergency stop</dt><dd>{{$r.EStop}}</dd><dt>Faults</dt><dd>{{join $r.Faults "; "}}</dd><dt>Part count</dt><dd>{{if $r.HasCounter}}{{$r.Counter}}{{else}}not reported{{end}}</dd></dl>{{end}}
+<p><a class="button ghost" href="/machines/{{.D.Machine.ID}}/probe">Test again</a></p></section>
+{{end}}

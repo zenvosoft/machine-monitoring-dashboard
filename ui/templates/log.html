@@ -1,0 +1,15 @@
+{{define "content"}}
+<div class="page-head"><h1>State log</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form method="get" class="filters">
+{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}
+{{choose .D.F "machine" "Machine" .D.Machines}}{{choose .D.F "state" "State" .D.States}}
+{{input .D.F "min" "At least (min)" "number" "min=0" "max=100000"}}{{input .D.F "q" "Alarm text or program" "search" "maxlength=100"}}
+<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="table-wrap"><table><thead><tr><th>Machine</th><th>State</th><th>Start</th><th>End</th><th class="num">Length</th><th>Program</th><th>Alarm text and notes</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/machines/{{.Machine.ID}}">{{.Machine.Code}}</a></td><td>{{template "state" .Period}}</td><td>{{datetime .Period.StartAt}}</td><td>{{if .Period.Open}}now{{else}}{{datetime .Period.EndAt}}{{end}}</td><td class="num">{{dur .Period.Length}}</td><td>{{.Period.Program}}</td>
+<td>{{.Period.Message}}{{if .Period.TakenBy}} <span class="hint">{{.Period.TakenBy}} looked after it{{if .Period.TakenNote}}: {{.Period.TakenNote}}{{end}}</span>{{end}}{{if .Period.ExplainedBy}} <span class="hint">No signal, explained by {{.Period.ExplainedBy}}: {{.Period.ExplainNote}}</span>{{end}}
+{{if and (eq .Period.State "offline") (not .Period.Open) (can $ "supervisor")}}<a href="/periods/{{.Period.ID}}/explain">Explain</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No states in this period.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

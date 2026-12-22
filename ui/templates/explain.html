@@ -1,0 +1,10 @@
+{{define "content"}}
+{{$p := .D.Row.Period}}
+<div class="page-head"><h1>Explain lost signal of {{.D.Row.Machine.Code}}</h1><a href="/machines/{{.D.Row.Machine.ID}}">Back</a></div>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+<p>{{if and (eq $p.State "offline") (not $p.Open)}}No signal from {{datetime $p.StartAt}} to {{datetime $p.EndAt}} ({{dur $p.Length}}).{{else}}This time has the state “{{$p.StateText}}” and cannot be explained.{{end}}</p>
+{{choose .D.F "state" "The machine was" .D.States "required"}}
+{{input .D.F "note" "How you know" "text" "required" "maxlength=200"}}
+<p class="hint">Example: the network was down, but the machine ran without a stop. Your name stays with the explanation. States that were measured cannot be changed.</p>
+<button type="submit">Save</button></form>
+{{end}}

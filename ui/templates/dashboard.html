@@ -1,0 +1,35 @@
+{{define "content"}}
+<div class="page-head"><h1>Live board{{if .D.Site}}, {{.D.Site}}{{end}}</h1><a class="button ghost" href="/wall{{if .D.F.Get "area"}}?area={{.D.F.Get "area"}}{{end}}">Wall view</a></div>
+{{if .D.Areas}}<form method="get" class="filters">{{choose .D.F "area" "Area" .D.Areas}}<button type="submit">Show</button></form>{{end}}
+<div id="board" data-refresh="5">
+<div class="stats">
+<div class="stat good"><strong>{{.D.Running}} of {{len .D.Tiles}}</strong><span>Running now ({{pct .D.Percent}})</span></div>
+<div class="stat{{if .D.Idle}} warn{{end}}"><strong>{{.D.Idle}}</strong><span>Idle</span></div>
+<div class="stat{{if .D.Stopped}} bad{{end}}"><strong>{{.D.Stopped}}</strong><span>Stopped</span></div>
+<div class="stat"><strong>{{.D.Offline}}</strong><span>No signal</span></div>
+<div class="stat"><strong>{{.D.Planned}}</strong><span>Planned off</span></div>
+{{if .D.New}}<div class="stat"><strong>{{.D.New}}</strong><span>Waiting for first signal</span></div>{{end}}
+</div>
+{{if .D.Attention}}
+<h2>Needs attention</h2>
+<div class="table-wrap"><table><thead><tr><th>Machine</th><th>State</th><th class="num">For</th><th>Alarm text</th><th>Looked after by</th></tr></thead><tbody>
+{{range .D.Attention}}<tr class="attention {{.Now.State}}"><td><a href="/machines/{{.Machine.ID}}">{{.Machine.Label}}</a></td><td>{{template "state" .Now}}</td><td class="num"><strong>{{dur .Now.Length}}</strong></td><td>{{.Now.Message}}</td>
+<td>{{if .Taken}}{{.Now.TakenBy}}, {{ago .Now.TakenAt}}{{if .Now.TakenNote}}: {{.Now.TakenNote}}{{end}}{{else}}<a href="/machines/{{.Machine.ID}}#take">Nobody yet</a>{{end}}</td></tr>{{end}}</tbody></table></div>
+{{end}}
+{{if .D.Tiles}}
+<h2>Machines</h2>
+<div class="machines">
+{{range .D.Tiles}}<a class="machine {{.StateKey}}{{if .Attention}} alert{{end}}" href="/machines/{{.Machine.ID}}">
+<span class="top"><strong>{{.Machine.Code}}</strong><span>{{.Machine.Name}}</span></span>
+<span class="now">{{.StateText}}</span>
+<span class="line">{{if .Known}}for {{dur .Now.Length}}{{else}}No signal received yet{{end}}</span>
+<span class="line">{{if .Held}}{{.Hold.Reason}}{{else if .Now.Message}}{{.Now.Message}}{{else if .Status.Program}}Program {{.Status.Program}}{{else}}&nbsp;{{end}}</span>
+{{template "strip" .Strip}}
+<span class="foot"><span>Today {{template "util" .Today}}</span><span>{{.Today.Parts}} parts</span></span>
+</a>{{end}}
+</div>
+{{template "legend"}}
+<p class="hint">The strip shows the last 8 hours. Today = running ÷ (running + idle + stopped) since midnight, without planned time off and without time with no signal. The board refreshes every 5 seconds.</p>
+{{else}}<section class="card"><p>No machines yet.{{if can $ "supervisor"}} <a href="/machines/new">Add the first machine</a>, then create an API token under Administration so that it can send its state.{{end}}</p></section>{{end}}
+</div>
+{{end}}

@@ -1,0 +1,13 @@
+{{define "content"}}
+<div class="page-head"><h1>Day chart, {{.D.Day.Format "Monday 2 January 2006"}}</h1><div class="actions"><a class="button ghost" href="{{.D.Previous}}">Day before</a>{{if .D.Next}}<a class="button ghost" href="{{.D.Next}}">Day after</a>{{end}}</div></div>
+<form method="get" class="filters">{{input .D.F "date" "Day" "date"}}{{if .D.Areas}}{{choose .D.F "area" "Area" .D.Areas}}{{end}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+{{if .D.Rows}}
+<div class="card chart">
+<div class="chart-row axis"><span></span><div class="hours">{{range .D.Hours}}<span>{{printf "%02d:00" .}}</span>{{end}}</div><span></span></div>
+{{range .D.Rows}}<div class="chart-row"><a href="/machines/{{.Machine.ID}}">{{.Machine.Code}}</a>{{template "strip" .Strip}}<span class="num">{{template "util" .Figures}}</span></div>{{end}}
+</div>
+{{template "legend"}}
+<p class="hint">One row is one calendar day from midnight to midnight. Point at a colour to see the state, the time and the alarm text. The percentage is running ÷ (running + idle + stopped) of all 24 hours. White means that nothing was recorded.</p>
+{{else}}<p class="card empty">No machines to show.</p>{{end}}
+{{end}}

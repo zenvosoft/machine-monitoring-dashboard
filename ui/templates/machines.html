@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Machines</h1>{{if can $ "supervisor"}}<a class="button" href="/machines/new">Add machine</a>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code, name or area" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Area</th><th>Reports its state by</th><th class="num">Longest silence</th><th>In use</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/machines/{{.ID}}">{{.Code}}</a></td><td>{{.Name}}</td><td>{{.Area}}</td><td>{{.SourceText}}</td><td class="num">{{if .SilenceSec}}{{.SilenceSec}} s{{else}}not watched{{end}}</td><td>{{if .Active}}{{badge "good" "Yes"}}{{else}}{{badge "muted" "No"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No machines found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

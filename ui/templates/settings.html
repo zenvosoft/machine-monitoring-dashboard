@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>Working hours and rules</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "site" "Site name on the board" "text" "maxlength=80"}}</div>
+<fieldset><legend>Working hours</legend><div class="form-grid">{{range .D.Days}}{{input $.D.F .Name .Label "text" "maxlength=100" "placeholder=closed"}}{{end}}</div>
+<p class="hint">Write 06:00-22:00, or several with commas: 06:00-14:00, 15:00-23:00. An end before the start is on the next day: 22:00-06:00. 00:00-00:00 is the whole day. Empty is a day off.</p></fieldset>
+<div class="form-grid">{{input .D.F "poll_sec" "Seconds between MTConnect readings" "number" "required" "min=2" "max=60"}}
+{{input .D.F "keep_days" "Days of history to keep" "number" "required" "min=31" "max=1100"}}</div>
+<p class="hint">Older states and part counts are deleted for good. All history is held in memory, so keep only what you need.</p>
+<button type="submit">Save</button></form>
+{{end}}

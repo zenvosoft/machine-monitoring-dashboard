@@ -1,0 +1,10 @@
+{{define "strip"}}<div class="strip">{{range .}}<span class="seg {{.State}}" style="left:{{printf "%.3f" .Left}}%;width:{{printf "%.3f" .Width}}%" title="{{.Title}}"></span>{{end}}</div>{{end}}
+
+{{define "state"}}<span class="lamp {{.State}}">{{.StateText}}</span>{{end}}
+
+{{define "legend"}}<p class="legend"><span class="lamp running">Running</span><span class="lamp idle">Idle</span><span class="lamp stopped">Stopped</span><span class="lamp offline">No signal</span><span class="lamp planned">Planned off</span></p>{{end}}
+
+{{define "util"}}{{if .Known}}{{pct .Utilisation}}{{else}}–{{end}}{{end}}
+
+{{define "figurehead"}}<th class="num">Utilisation</th><th class="num">Running</th><th class="num">Idle</th><th class="num">Stopped</th><th class="num">No signal</th><th class="num">Planned off</th><th class="num">Stops</th><th class="num">Between stops</th><th class="num">Mean stop</th><th class="num">Parts</th>{{end}}
+{{define "figurecells"}}<td class="num"><strong>{{template "util" .}}</strong></td><td class="num">{{dur .Running}}</td><td class="num">{{dur .Idle}}</td><td class="num">{{dur .Stopped}}</td><td class="num">{{dur .Offline}}</td><td class="num">{{dur .Planned}}</td><td class="num">{{.Stops}}</td><td class="num">{{if .Stops}}{{dur .BetweenStops}}{{else}}–{{end}}</td><td class="num">{{if .Stops}}{{dur .MeanStop}}{{else}}–{{end}}</td><td class="num">{{.Parts}}</td>{{end}}

@@ -1,0 +1,26 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/machines/{{.D.ID}}{{else}}/machines{{end}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+{{if .D.ID}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">{{end}}
+<div class="form-grid">
+{{input .D.F "code" "Code, used by the API" "text" "required" "maxlength=30"}}
+{{input .D.F "name" "Name" "text" "maxlength=80"}}
+{{input .D.F "area" "Area" "text" "maxlength=60"}}
+{{choose .D.F "source" "Reports its state by" .D.Sources "required"}}
+</div>
+<fieldset><legend>Signals</legend><div class="form-grid">
+{{input .D.F "silence_sec" "Longest normal silence (seconds)" "number" "min=0" "max=86400"}}
+{{input .D.F "cycle_sec" "Normal cycle time (seconds), only for cycle signals" "number" "min=0" "max=86400"}}
+{{input .D.F "agent_url" "MTConnect agent address" "url" "maxlength=300" "placeholder=http://192.168.1.20:5000"}}
+{{input .D.F "agent_name" "MTConnect device name or UUID (empty: first device)" "text" "maxlength=100"}}
+</div>
+<ul class="hint"><li><b>State signals and MTConnect:</b> after the longest silence the board shows “No signal”. Use 0 for a sender that reports changes only. The board then keeps the last state, even when the sender is broken.</li>
+<li><b>Cycle signals:</b> after the longest silence the machine counts as idle since its last cycle. Enter a little more than the longest cycle. A broken wire looks like an idle machine.</li>
+<li><b>Entered by a person:</b> silence is not watched.</li></ul></fieldset>
+<fieldset><legend>Needs attention after</legend><div class="form-grid">
+{{input .D.F "idle_min" "Idle for (minutes)" "number" "min=0" "max=1440"}}
+{{input .D.F "stop_min" "Stopped for (minutes)" "number" "min=0" "max=1440"}}</div>
+<p class="hint">0 means at once. A machine without signal needs attention at once.</p></fieldset>
+{{if .D.ID}}{{checkbox .D.F "active" "In use"}}<p class="hint">A machine that is not in use leaves the board and refuses signals. Its history stays.</p>{{end}}
+<button type="submit">Save</button></form>
+{{end}}

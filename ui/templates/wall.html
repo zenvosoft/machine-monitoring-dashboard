@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="wall" id="wall" data-refresh="5">
+<div class="wall-head"><strong>{{if .D.Site}}{{.D.Site}}{{else}}Machines{{end}}{{if .D.F.Get "area"}}, {{.D.F.Get "area"}}{{end}}</strong>
+<span class="lamp running">{{.D.Running}} running</span><span class="lamp idle">{{.D.Idle}} idle</span><span class="lamp stopped">{{.D.Stopped}} stopped</span><span class="lamp offline">{{.D.Offline}} no signal</span>
+<a href="/dashboard">Leave wall view</a></div>
+<div class="wall-grid">
+{{range .D.Tiles}}<a class="machine {{.StateKey}}{{if .Attention}} alert{{end}}" href="/machines/{{.Machine.ID}}">
+<span class="top"><strong>{{.Machine.Code}}</strong></span><span class="now">{{.StateText}}</span>
+<span class="line">{{if .Known}}{{dur .Now.Length}}{{end}}</span><span class="line">{{if .Taken}}{{.Now.TakenBy}} is on it{{else if .Held}}{{.Hold.Reason}}{{else}}{{.Now.Message}}{{end}}&nbsp;</span></a>
+{{else}}<p class="empty">No machines to show.</p>{{end}}
+</div></div>
+{{end}}

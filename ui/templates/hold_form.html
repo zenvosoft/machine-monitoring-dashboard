@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/machines/{{.D.Machine.ID}}">Back</a></div>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "start_at" "Start" "datetime-local" "required"}}{{input .D.F "end_at" "End" "datetime-local" "required"}}
+{{input .D.F "reason" "Reason, e.g. no orders, maintenance, setup" "text" "required" "maxlength=100"}}
+<p class="hint">In this time the machine asks for no attention and its idle, stopped or silent time does not count. Running time always counts.</p>
+<button type="submit">Plan</button></form>
+{{end}}

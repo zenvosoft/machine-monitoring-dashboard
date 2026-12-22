@@ -1,0 +1,42 @@
+{{define "content"}}
+{{$m := .D.Machine}}
+<div class="page-head"><h1>{{$m.Label}}</h1><div class="actions">
+{{if can $ "operator"}}{{if $m.Active}}<a class="button ghost" href="/machines/{{$m.ID}}/hold">Plan time off</a>{{end}}{{end}}
+{{if can $ "supervisor"}}{{if eq $m.Source "mtconnect"}}<a class="button ghost" href="/machines/{{$m.ID}}/probe">Test connection</a>{{end}}<a class="button ghost" href="/machines/{{$m.ID}}/edit">Edit</a>{{end}}</div></div>
+{{if not $m.Active}}<p class="flash">This machine is not in use and is not on the board.</p>{{end}}
+<div id="live" data-refresh="5">
+<section class="card headline {{.D.StateKey}}"><strong>{{.D.StateText}}</strong>
+<div>{{if .D.Known}}for {{dur .D.Now.Length}}, since {{datetime .D.Now.StartAt}}{{else}}No signal received yet{{end}}
+{{if .D.Now.Message}}<br>{{.D.Now.Message}}{{end}}{{if .D.Held}}<br>Planned off until {{datetime .D.Hold.EndAt}}: {{.D.Hold.Reason}}{{end}}
+{{if .D.Taken}}<br>{{.D.Now.TakenBy}} looks after it since {{datetime .D.Now.TakenAt}}{{if .D.Now.TakenNote}}: {{.D.Now.TakenNote}}{{end}}{{end}}</div></section>
+<div class="grid two">
+<section class="card"><h2>Signal</h2><dl class="facts">
+<dt>Source</dt><dd>{{$m.SourceText}}</dd>
+{{if ne $m.Source "manual"}}<dt>Last signal</dt><dd>{{ago .D.LastSeen}}</dd>
+<dt>Longest silence</dt><dd>{{if $m.SilenceSec}}{{dur $m.Silence}}{{else}}not watched{{end}}</dd>{{end}}
+{{if .D.Status.Program}}<dt>Program</dt><dd>{{.D.Status.Program}}</dd>{{end}}{{if .D.Status.Mode}}<dt>Mode</dt><dd>{{.D.Status.Mode}}</dd>{{end}}
+{{if .D.Status.HasCounter}}<dt>Part counter</dt><dd>{{.D.Status.Counter}}</dd>{{end}}
+{{if .D.Status.PollError}}<dt>Last problem</dt><dd class="problem">{{.D.Status.PollError}}</dd>{{end}}
+{{if $m.Area}}<dt>Area</dt><dd>{{$m.Area}}</dd>{{end}}</dl></section>
+<section class="card"><h2>Today since midnight</h2><dl class="facts">
+<dt>Utilisation</dt><dd><strong>{{template "util" .D.Today}}</strong></dd><dt>Running</dt><dd>{{dur .D.Today.Running}}</dd><dt>Idle</dt><dd>{{dur .D.Today.Idle}}</dd><dt>Stopped</dt><dd>{{dur .D.Today.Stopped}}, {{.D.Today.Stops}} stop{{if ne .D.Today.Stops 1}}s{{end}}</dd>
+<dt>No signal</dt><dd>{{dur .D.Today.Offline}}</dd><dt>Parts</dt><dd>{{.D.Today.Parts}}</dd></dl></section></div>
+<h2>Last 24 hours</h2>{{template "strip" .D.Day}}{{template "legend"}}
+</div>
+{{if and (can $ "operator") $m.Active}}
+<div class="grid two">
+{{if eq $m.Source "manual"}}<form method="post" action="/machines/{{$m.ID}}/state" class="card"><h2>Enter the state</h2>{{csrf $}}
+<div class="field"><label for="m-note">Alarm or note (optional)</label><input id="m-note" name="note" maxlength="200"></div>
+<div class="actions">{{range .D.Known3}}<button type="submit" name="state" value="{{.Value}}" class="press {{.Value}}">{{.Label}}</button>{{end}}</div></form>{{end}}
+{{if and .D.Known (ne .D.Now.State "running")}}<form method="post" action="/machines/{{$m.ID}}/take" class="card" id="take"><h2>Look after this machine</h2>{{csrf $}}
+<div class="field"><label for="t-note">What you do (optional)</label><input id="t-note" name="note" maxlength="200"></div><button type="submit">I am on it</button></form>{{end}}
+</div>{{end}}
+{{if .D.Holds}}<h2>Planned time off</h2><div class="table-wrap"><table><thead><tr><th>From</th><th>To</th><th>Reason</th><th>Planned by</th><th></th></tr></thead><tbody>
+{{range .D.Holds}}<tr><td>{{datetime .StartAt}}</td><td>{{datetime .EndAt}}</td><td>{{.Reason}}</td><td>{{.By}}</td><td>{{if can $ "operator"}}<form method="post" action="/holds/{{.ID}}/end" data-confirm="End this planned time off?">{{csrf $}}<button class="ghost" type="submit">End now</button></form>{{end}}</td></tr>{{end}}</tbody></table></div>{{end}}
+<div class="page-head"><h2>Latest states</h2><a href="/log?machine={{$m.ID}}">Full log</a></div>
+<div class="table-wrap"><table><thead><tr><th>State</th><th>Start</th><th>End</th><th class="num">Length</th><th>Alarm text and notes</th></tr></thead><tbody>
+{{range .D.Recent}}<tr><td>{{template "state" .}}</td><td>{{datetime .StartAt}}</td><td>{{if .Open}}now{{else}}{{datetime .EndAt}}{{end}}</td><td class="num">{{dur .Length}}</td>
+<td>{{.Message}}{{if .TakenBy}} <span class="hint">{{.TakenBy}} looked after it{{if .TakenNote}}: {{.TakenNote}}{{end}}</span>{{end}}{{if .ExplainedBy}} <span class="hint">No signal, explained by {{.ExplainedBy}}: {{.ExplainNote}}</span>{{end}}{{if and (eq .State "offline") (not .Open) (can $ "supervisor")}}<a href="/periods/{{.ID}}/explain">Explain</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">Nothing recorded in the last 7 days.</td></tr>{{end}}</tbody></table></div>
+<h2>Changes by people</h2><div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody>{{range .D.History}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{end}}</tbody></table></div>
+{{end}}
